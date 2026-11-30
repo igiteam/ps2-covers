@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 PS2 Games Grid Generator
@@ -19,7 +18,7 @@ import os
 import html as html_lib
 
 # Configuration
-JSON_FILE = "ps2_games_pcsx2.json"
+JSON_FILE = "ps2games.json"
 OUTPUT_HTML = "index.html"
 
 PLACEHOLDER_IMAGE = (
@@ -511,9 +510,28 @@ def generate_html(games):
     // SEARCH AND REORDER
     // ==========================================
 
-    searchInput.addEventListener('input', function (e) {
+    function syncSearchParamToUrl(rawValue) {
+      try {
+        const url = new URL(window.location.href);
+        const trimmed = rawValue.trim();
+        if (trimmed) {
+          url.searchParams.set('search', trimmed);
+        } else {
+          url.searchParams.delete('search');
+        }
+        window.history.replaceState(null, '', url.toString());
+      } catch (err) {
+        // Ignore history restrictions if opened in restricted context
+      }
+    }
 
-      const searchTerm = e.target.value.toLowerCase().trim();
+    function applySearchFilter(rawValue, updateUrl = true) {
+
+      const searchTerm = String(rawValue || '').toLowerCase().trim();
+
+      if (updateUrl) {
+        syncSearchParamToUrl(rawValue || '');
+      }
 
       const matchingLinks = [];
       const remainingLinks = [];
@@ -557,7 +575,19 @@ def generate_html(games):
         ? `Found ${matchingLinks.length} game${matchingLinks.length !== 1 ? 's' : ''}`
         : '';
 
+    }
+
+    searchInput.addEventListener('input', function (e) {
+      applySearchFilter(e.target.value, true);
     });
+
+    // Apply ?search= on initial load if present
+    const initialParams = new URLSearchParams(window.location.search);
+    const initialSearch = initialParams.get('search');
+    if (initialSearch && initialSearch.trim() !== '') {
+      searchInput.value = initialSearch;
+      applySearchFilter(initialSearch, false);
+    }
 
     // ==========================================
     // KEYBOARD SHORTCUT
@@ -579,7 +609,7 @@ def generate_html(games):
       // Escape clears search
       if (e.key === 'Escape' && document.activeElement === searchInput) {
         searchInput.value = '';
-        searchInput.dispatchEvent(new Event('input'));
+        applySearchFilter('', true);
         searchInput.blur();
       }
 
