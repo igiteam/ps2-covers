@@ -1,13 +1,13 @@
 
-name: Generate PS2 Games Website
+name: Generate  Games Website
 
 on:
   push:
     paths:
-      - 'ps2_games_pcsx.json'
+      - 'ps2games.json'
       - 'requirements.txt'
       - '*.py'
-      - '.github/workflows/generate-ps2.yml'
+      - '.github/workflows/generate-covers.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
           fi
 
       - name: Generate PS2 website
-        run: python ps2_games_pcsx2.py
+        run: python generate-covers.py
 
       - name: Commit generated HTML
         run: |
@@ -42,7 +42,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if ! git diff --cached --quiet; then
-            git commit -m "Generate PS2 games website"
+            git commit -m "Generate games website"
             git push
           else
             echo "No changes to generated HTML."
